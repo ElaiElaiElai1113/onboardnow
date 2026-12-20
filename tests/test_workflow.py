@@ -483,3 +483,68 @@ def test_cloud_manual_recovery_and_destination(apps, monkeypatch, scenario):
         monkeypatch.setenv("ONBOARD_SLACK_TEAM", "original")
     assert a.post(path, json=retry).is_success
     assert board(a)["jobs"][0]["state"] == "queued"
+
+
+def test_leadflow_conversion(apps, monkeypatch):
+    a, portal = apps
+    url = "/api/integrations/leadflow"
+    request = dict(
+        stage="Won",
+        reference="LEAD-002-EG",
+        tenant="Eli Garcia",
+        home="The Grove Loft",
+        agent="Alex Tan",
+        email="eli@example.com",
+        start="2026-12-21",
+    )
+    project = "lf-lead-002-eg"
+    assert a.post("/api/projects", json=data(nonce=project)).status_code == 409
+    for patch in (
+        {"stage": "Closed"},
+        {"email": "eli@invalid.example"},
+        {"extra": True},
+        {"agent": "Unknown"},
+    ):
+        assert a.post(url, json={**request, **patch}).status_code in (409, 422)
+    assert portal.post(url, json=request).status_code in (404, 405)
+
+    def convert(_):
+        return a.post(url, json=request).json()
+
+    with ThreadPoolExecutor(5) as pool:
+        responses = list(pool.map(convert, range(5)))
+    assert responses == [{"id": project, "reference": request["reference"]}] * 5
+    assert a.post(url, json={**request, "home": "Different"}).status_code == 409
+
+    def leasing():
+        return a.get("/api/dashboard", params={"agency": "Leasing desk"}).json()
+
+    (p,) = leasing()["projects"]
+    assert (
+        p["owner"] == "Alex Tan"
+        and p["template"] == "movein"
+        and not board(a)["projects"]
+    )
+    mail = []
+
+    def capture(key, p, subject, body):
+        mail.append(body)
+        return dict(body=body, message="1", subject=subject, to=p["email"])
+
+    monkeypatch.setattr(providers, "mail", capture)
+    jobs.step()
+    assert len(mail) == 1 and p["token"] in mail[0]
+    assert p["token"] not in str(leasing()["jobs"])
+    status = a.get(url + "/" + project).json()
+    assert status == dict(
+        reference=request["reference"],
+        phase="Intake",
+        invite="done",
+        completed=0,
+        total=3,
+        pending=3,
+    )
+    assert portal.post("/api/portal/" + p["token"], json=intake()).is_success
+    convert(0)
+    assert a.get(url + "/" + project).json()["phase"] == "Planning"
+    assert len([j for j in leasing()["jobs"] if j["kind"] == "invite"]) == 1

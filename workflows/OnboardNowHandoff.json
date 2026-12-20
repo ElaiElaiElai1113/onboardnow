@@ -44,7 +44,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "const {event,data:d}=$input.first().json;\nconst data=(()=>{return {body:d.name+' is ready for kickoff. '+d.owner+' completed '+d.tasks.length+' milestones. The project files and brief are in the client folder.'};})();\nreturn [{json:{event,data,execution:String($execution.id)}}];"
+        "jsCode": "const {event,data:d}=$input.first().json;\nconst data=(()=>{return {body:d.name+(d.template==='movein'?' is ready for move-in. ':' is ready for kickoff. ')+d.owner+' completed '+d.tasks.length+' milestones. The project files and brief are in the client folder.'};})();\nreturn [{json:{event,data,execution:String($execution.id)}}];"
       }
     }
   ],

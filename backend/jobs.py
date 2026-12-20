@@ -14,7 +14,9 @@ def now():
 
 def missing(p):
     return [k for k, v in p["access"].items() if v == "Requested"] + (
-        [] if p["files"] else ["Brand assets"]
+        []
+        if p["files"]
+        else ["Move-in notes" if p.get("template") == "movein" else "Brand assets"]
     )
 
 
@@ -44,6 +46,20 @@ def perform(j, p):
         return svc.folders(id, p)
     if kind in ("calendar", "progress"):
         return svc.calendar(id, p)
+    if kind == "invite":
+        with connect() as c:
+            token = c.execute(
+                "select token from projects where id=%s", (id,)
+            ).fetchone()["token"]
+        receipt = svc.mail(
+            key + token,
+            p,
+            "Your move-in checklist",
+            f"Hi {p['contact']},\n\nOpen your checklist to share your move-in plans and confirm key collection. "
+            f"Use sample information only.\n\nhttp://127.0.0.1:8261/#{token}\n\n{p['owner']}",
+        )
+        # Keep the tenant link out of job history.
+        return {k: receipt[k] for k in ("message", "subject", "to")}
     if kind == "welcome":
         return svc.mail(key, p, "Welcome", p["welcome"])
     if kind == "team":
@@ -79,7 +95,9 @@ def perform(j, p):
             **svc.mail(
                 key,
                 p,
-                "Kickoff ready" if kind == "handoff" else "Pending items",
+                ("Move-in ready" if p.get("template") == "movein" else "Kickoff ready")
+                if kind == "handoff"
+                else "Pending items",
                 out["body"],
                 kind == "handoff",
             ),

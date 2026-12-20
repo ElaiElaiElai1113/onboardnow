@@ -12,7 +12,9 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from . import jobs, providers
 from .db import DATA, ROOT, Jsonb, connect, edit, log, queue
 
-AGENCIES = ["Forma Studio", "Fieldwork"]
+LEASING = "Leasing desk"
+AGENTS = ["Maris Co", "Alex Tan", "Luis Reyes"]
+AGENCIES = ["Forma Studio", "Fieldwork", LEASING]
 OWNERS = ["Lea Flores", "Sam Lee", "Mika Santos"]
 BASE = [
     (
@@ -44,6 +46,23 @@ BASE = [
 
 def defaults():
     with connect() as c:
+        c.execute(
+            "insert into templates values('movein',%s,%s) on conflict do nothing",
+            (
+                LEASING,
+                Jsonb(
+                    {
+                        "title": "Tenant move-in",
+                        "access": ["Lease terms", "Key collection"],
+                        "tasks": [
+                            "Review lease details",
+                            "Schedule walkthrough",
+                            "Prepare key handover",
+                        ],
+                    }
+                ),
+            ),
+        )
         for i, title, access, tasks in BASE:
             c.execute(
                 "insert into templates values(%s,'*',%s) on conflict do nothing",
@@ -151,11 +170,11 @@ def dashboard(agency: str = AGENCIES[0]):
         ).fetchall()
         return {
             "agencies": AGENCIES,
-            "owners": OWNERS,
+            "owners": AGENTS if agency == LEASING else OWNERS,
             "agency": agency,
             "templates": c.execute(
-                "select * from templates where agency in ('*',%s) order by id",
-                (agency,),
+                "select * from templates where agency=%s or (agency='*' and %s!='Leasing desk') order by id",
+                (agency, agency),
             ).fetchall(),
             "projects": [
                 {
@@ -195,6 +214,7 @@ def health():
 def template(data: Template, agency: str):
     require(
         agency in AGENCIES
+        and agency != LEASING
         and len(set(data.access)) == len(data.access)
         and len(set(data.tasks)) == len(data.tasks),
         "Remove duplicate items.",
@@ -223,8 +243,65 @@ def template(data: Template, agency: str):
 @admin.post("/api/projects")
 def create(data: Client):
     require(
+        not data.nonce.startswith("lf-") and data.agency != LEASING,
+        "Use LeadFlow to start a move-in.",
+    )
+    return create_project(data)
+
+
+class Conversion(Form):
+    reference: str = Field(pattern=r"^LEAD-[0-9]{3,9}-[A-Z]{2}$")
+    tenant: Short
+    email: str = Field(pattern=r"^[A-Za-z0-9_.+-]{1,60}@example\.com$")
+    home: Short
+    agent: Short
+    start: date
+    stage: Literal["Won"]
+
+
+@admin.post("/api/integrations/leadflow")
+def convert(data: Conversion):
+    require(
+        len(data.tenant) + len(data.home) <= 67, "Check the tenant and property names."
+    )
+    client = Client(
+        name=f"{data.tenant} · {data.home}",
+        contact=data.tenant,
+        email=data.email,
+        owner=data.agent,
+        agency=LEASING,
+        template="movein",
+        start=data.start,
+        nonce="lf-" + data.reference.lower(),
+    )
+    return {**create_project(client, data.reference), "reference": data.reference}
+
+
+@admin.get("/api/integrations/leadflow/{project}")
+def progress(project: str):
+    with connect() as c:
+        row = c.execute(
+            """select body,state from projects p join jobs j on j.project=p.id
+            where p.id=%s and p.agency=%s and j.kind='invite'""",
+            (project, LEASING),
+        ).fetchone()
+        if not row:
+            raise HTTPException(404, "Unknown move-in.")
+        p = row["body"]
+        return {
+            "reference": p["reference"],
+            "phase": p["phase"],
+            "invite": row["state"],
+            "completed": sum(t["done"] for t in p["tasks"]),
+            "total": len(p["plan"]["tasks"]),
+            "pending": len(jobs.missing(p)),
+        }
+
+
+def create_project(data: Client, reference: str | None = None):
+    require(
         data.agency in AGENCIES
-        and data.owner in OWNERS
+        and data.owner in (AGENTS if reference else OWNERS)
         and 2020 <= data.start.year <= 2100,
         "Check agency, owner and start date.",
     )
@@ -244,18 +321,24 @@ def create(data: Client):
             "files": [],
             "access": dict.fromkeys(plan["access"], "Requested"),
         }
+        if reference:
+            p["reference"] = reference
         created = c.execute(
             "insert into projects values(%s,%s,%s,%s) on conflict(id) do nothing returning id",
             (id, data.agency, secrets.token_urlsafe(28), Jsonb(p)),
         ).fetchone()
         if created:
             log(c, id, "Client portal created")
+            if reference:
+                log(c, id, "Won in LeadFlow · " + reference)
+                queue(c, id, "invite")
         else:
             old = c.execute("select body from projects where id=%s", (id,)).fetchone()[
                 "body"
             ]
             require(
-                all(old[k] == p[k] for k in data.model_dump(exclude={"nonce"})),
+                old.get("reference") == reference
+                and all(old[k] == p[k] for k in data.model_dump(exclude={"nonce"})),
                 "Start a new client form.",
             )
         return {"id": id}
@@ -275,6 +358,7 @@ def info(token: str):
         return {
             k: p.get(k)
             for k in (
+                "template",
                 "agency",
                 "contact",
                 "name",
@@ -393,7 +477,9 @@ def action(id: str, data: Change):
         elif a == "verify":
             require(p["access"].get(data.item) == "In review")
             p["access"][data.item] = "Verified"
-            message = data.item + " access verified"
+            message = data.item + (
+                " verified" if p["template"] == "movein" else " access verified"
+            )
         elif a == "task":
             require(
                 phase == "Active"
@@ -419,7 +505,11 @@ def action(id: str, data: Change):
                 "Wait for calendar or handoff processing, or retry the failed step.",
             )
             queue(c, id, "handoff")
-            message = "Kickoff handoff queued"
+            message = (
+                "Move-in handoff queued"
+                if p["template"] == "movein"
+                else "Kickoff handoff queued"
+            )
         elif a == "test":
             require(
                 phase == "Active"

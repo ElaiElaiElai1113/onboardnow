@@ -48,6 +48,8 @@ import "./style.css";
 
 type Spec = { title: string; tasks: string[]; access: string[] };
 type Client = {
+  template: string;
+  reference?: string;
   revision?: number;
   id: string;
   name: string;
@@ -344,8 +346,9 @@ function useData<T>(path: string) {
   };
 }
 function App() {
-  const [agency, change] = useState("Forma Studio"),
-    [page, go] = useState("Overview"),
+  const linked = /^#lf-lead-\d{3,9}-[a-z]{2}$/.test(location.hash);
+  const [agency, change] = useState(linked ? "Leasing desk" : "Forma Studio"),
+    [page, go] = useState(linked ? location.hash.slice(1) : "Overview"),
     [menu, toggle] = useState(false),
     [modal, open] = useState(""),
     [query, search] = useState(""),
@@ -358,6 +361,7 @@ function App() {
     msg,
   } = useData<Board>("dashboard?agency=" + enc(agency));
   function nav(name: string) {
+    if (location.hash) history.replaceState(null, "", location.pathname);
     go(name);
     toggle(false);
     search("");
@@ -386,7 +390,17 @@ function App() {
   const current = projects.find((p) => p.id === page);
   const client = (id: string) => projects.find((p) => p.id === id)!;
   const selected = current ? "Clients" : page;
-  const add = (
+  const leasing = agency === "Leasing desk";
+  const add = leasing ? (
+    <a
+      className="primary"
+      href="http://127.0.0.1:8193/leadflow#Pipeline"
+      target="_blank"
+      rel="noreferrer"
+    >
+      Open LeadFlow <ExternalLink />
+    </a>
+  ) : (
     <button className="primary" onClick={() => open("New client")}>
       <Plus />
       New client
@@ -598,7 +612,12 @@ function App() {
                 [
                   ["In progress", active.length, Workflow, "Active"],
                   ["Awaiting approval", reviews.length, Clock3, "Review"],
-                  ["Ready for kickoff", ready.length, CircleCheck, "Ready"],
+                  [
+                    leasing ? "Ready for move-in" : "Ready for kickoff",
+                    ready.length,
+                    CircleCheck,
+                    "Ready",
+                  ],
                 ] as const
               ).map(([label, n, Icon, phase]) => (
                 <button
@@ -685,7 +704,9 @@ function App() {
               title={page}
               sub={
                 page === "Clients"
-                  ? "Track each onboarding from intake to kickoff."
+                  ? leasing
+                    ? "Mark a lead as Won in LeadFlow to start a move-in."
+                    : "Track each onboarding from intake to kickoff."
                   : "Review the brief and welcome email before setup."
               }
             >
@@ -760,10 +781,15 @@ function App() {
               title={page}
               sub="Reuse an onboarding plan for each service."
             >
-              <button className="primary" onClick={() => open("New template")}>
-                <Plus />
-                New template
-              </button>
+              {!leasing && (
+                <button
+                  className="primary"
+                  onClick={() => open("New template")}
+                >
+                  <Plus />
+                  New template
+                </button>
+              )}
             </Title>
             <div className="duo">
               {templates.map(({ id, spec }) => (
@@ -779,7 +805,7 @@ function App() {
                       {t}
                     </p>
                   ))}
-                  <h4>Access requests</h4>
+                  <h4>{leasing ? "Confirmations" : "Access requests"}</h4>
                   {spec.access.join(" · ")}
                 </Card>
               ))}
@@ -787,6 +813,12 @@ function App() {
           </>
         )}
         {page === "Integrations" && <Services d={d} />}
+        {page.startsWith("lf-lead-") && !current && (
+          <Empty>
+            Move-in unavailable.{" "}
+            <button onClick={() => nav("Clients")}>View clients</button>
+          </Empty>
+        )}
         {current && (
           <Detail
             key={current.id}
@@ -1029,6 +1061,8 @@ function Detail({
   const running = jobs.some((j) => ["queued", "running"].includes(j.state));
   const active = p.phase === "Active",
     ready = p.phase === "Ready";
+  const move = p.template === "movein";
+  const invited = jobs.some((j) => j.kind === "invite" && j.state === "done");
   const access = Object.entries(p.access);
   return (
     <>
@@ -1042,10 +1076,29 @@ function Detail({
       >
         <Badge value={p.phase} />
         <a className="primary" href={url} target="_blank" rel="noreferrer">
-          Client portal
+          {move ? "Tenant portal" : "Client portal"}
           <ExternalLink />
         </a>
       </Title>
+      {move && (
+        <div className="line wrap source">
+          <a
+            className="text"
+            href={"http://127.0.0.1:8193/leadflow#" + p.reference}
+            target="_blank"
+            rel="noreferrer"
+          >
+            LeadFlow · {p.reference} <ExternalLink />
+          </a>
+          <span>
+            {invited
+              ? "Invitation captured in Mailpit"
+              : failed.some((j) => j.kind === "invite")
+                ? "Invitation failed"
+                : "Invitation pending"}
+          </span>
+        </div>
+      )}
       {failed.map((j) => (
         <div className="alert line wrap" key={j.id}>
           <TriangleAlert />
@@ -1072,8 +1125,16 @@ function Detail({
           {p.phase === "Intake" && (
             <Card name="Waiting for intake" cls="pad">
               <p>
-                Open the client portal for {p.contact} to enter their goals,
-                upload files and confirm access.
+                {move ? (
+                  "Waiting for " +
+                  p.contact +
+                  " to share move-in plans. Open the tenant portal to try the sample intake."
+                ) : (
+                  <>
+                    Open the client portal for {p.contact} to enter their goals,
+                    upload files and confirm access.
+                  </>
+                )}
               </p>
             </Card>
           )}
@@ -1091,7 +1152,8 @@ function Detail({
             >
               <p>
                 {p.goal}
-                {"\n"}Audience · {p.audience}
+                {"\n"}
+                {move ? "Household" : "Audience"} · {p.audience}
               </p>
               <form
                 onSubmit={(e) => {
@@ -1104,7 +1166,7 @@ function Detail({
                 }}
               >
                 <label>
-                  Project brief
+                  {move ? "Move-in brief" : "Project brief"}
                   <textarea
                     required
                     name="brief"
@@ -1147,7 +1209,15 @@ function Detail({
           )}
           {(active || ready) && (
             <Card
-              name={ready ? "Ready for kickoff" : "Kickoff checklist"}
+              name={
+                move
+                  ? ready
+                    ? "Ready for move-in"
+                    : "Move-in checklist"
+                  : ready
+                    ? "Ready for kickoff"
+                    : "Kickoff checklist"
+              }
               cls="pad"
               action={
                 <span className="line hint">
@@ -1188,13 +1258,17 @@ function Detail({
                 </button>
               ) : (
                 <p>
-                  Finish tasks, receive a file and verify all access to unlock
-                  handoff.
+                  {move
+                    ? "Complete all tasks, receive move-in notes and verify both confirmations."
+                    : "Finish tasks, receive a file and verify all access to unlock handoff."}
                 </p>
               )}
             </Card>
           )}
-          <Card name="Access requests" cls="pad">
+          <Card
+            name={move ? "Tenant confirmations" : "Access requests"}
+            cls="pad"
+          >
             {access.map(([k, v]) => (
               <div className="item" key={k}>
                 <b>{k}</b>
@@ -1211,8 +1285,9 @@ function Detail({
               </div>
             ))}
             <small>
-              Check each permission in the provider before verifying. This
-              checklist does not grant access.
+              {move
+                ? "Check each arrangement with the tenant before verifying."
+                : "Check each permission in the provider before verifying. This checklist does not grant access."}
             </small>
             {active && !!p.pending.length && (
               <div className="item">
@@ -1233,7 +1308,7 @@ function Detail({
               </div>
             )}
           </Card>
-          <Card name="Client files" cls="pad">
+          <Card name={move ? "Tenant files" : "Client files"} cls="pad">
             {p.files.length ? (
               p.files.map((f) => (
                 <a
@@ -1247,7 +1322,11 @@ function Detail({
                 </a>
               ))
             ) : (
-              <p>Waiting for brand assets.</p>
+              <p>
+                {move
+                  ? "Waiting for move-in notes."
+                  : "Waiting for brand assets."}
+              </p>
             )}
           </Card>
           {p.brief && ["Setup", "Active", "Ready"].includes(p.phase) && (
@@ -1275,9 +1354,9 @@ function Detail({
             {p.website && <p>{p.website}</p>}
             {p.goal && (
               <>
-                <h4>Goal</h4>
+                <h4>{move ? "Move-in plans" : "Goal"}</h4>
                 <p>{p.goal}</p>
-                <h4>Audience</h4>
+                <h4>{move ? "Household" : "Audience"}</h4>
                 <p>{p.audience}</p>
               </>
             )}
@@ -1343,8 +1422,15 @@ function Portal() {
       </div>
     );
   const ready = p.phase === "Ready";
+  const move = p.template === "movein";
   function sample() {
     const f = form.current!;
+    if (move) {
+      f.goal.value =
+        "A Saturday walkthrough and key pickup before the movers arrive at noon.";
+      f.audience.value = "Two adults and a small dog";
+      return;
+    }
     f.goal.value =
       "Launch an online store for our new collection of ceramic tableware.";
     f.audience.value = "Home cooks and independent restaurants";
@@ -1357,16 +1443,26 @@ function Portal() {
         <b>{p.agency}</b>
       </header>
       <section className="hero welcome">
-        <small>CLIENT PORTAL · {p.name}</small>
+        <small>
+          {move ? "TENANT" : "CLIENT"} PORTAL · {p.name}
+        </small>
         <h1>
           {ready
-            ? "Ready for kickoff!"
+            ? move
+              ? "Ready for move-in!"
+              : "Ready for kickoff!"
             : "Welcome, " + p.contact.split(" ")[0] + "."}
         </h1>
         <p>
           {ready
-            ? "Your project is ready. Your team will be in touch."
-            : "Share your goals and assets with " + p.owner + "."}
+            ? move
+              ? "Your leasing agent will be in touch."
+              : "Your project is ready. Your team will be in touch."
+            : move
+              ? "Share your move-in plans with " +
+                p.owner +
+                ". Use sample details only."
+              : "Share your goals and assets with " + p.owner + "."}
         </p>
         <div className="art">
           <u />
@@ -1379,7 +1475,7 @@ function Portal() {
       <div className="stack">
         {p.phase === "Intake" ? (
           <Card
-            name="01   Project details"
+            name={move ? "01   Move-in plans" : "01   Project details"}
             cls="pad"
             action={
               <button className="text" onClick={sample}>
@@ -1399,7 +1495,9 @@ function Portal() {
               }}
             >
               <label>
-                What would you like to achieve?
+                {move
+                  ? "When would you like to move in and collect your keys?"
+                  : "What would you like to achieve?"}
                 <textarea
                   name="goal"
                   required
@@ -1409,7 +1507,7 @@ function Portal() {
                 />
               </label>
               <label>
-                Who is this for?
+                {move ? "Who is moving in?" : "Who is this for?"}
                 <input
                   name="audience"
                   required
@@ -1418,27 +1516,36 @@ function Portal() {
                   defaultValue={p.audience || ""}
                 />
               </label>
-              <label>
-                Website (optional)
-                <input
-                  name="website"
-                  type="url"
-                  maxLength={120}
-                  defaultValue={p.website || ""}
-                />
-              </label>
+              {!move && (
+                <label>
+                  Website (optional)
+                  <input
+                    name="website"
+                    type="url"
+                    maxLength={120}
+                    defaultValue={p.website || ""}
+                  />
+                </label>
+              )}
               <button className="primary" disabled={busy}>
-                Submit brief
+                {move ? "Submit plans" : "Submit brief"}
                 <ArrowRight />
               </button>
             </form>
           </Card>
         ) : (
-          <Card name="01   Brief received" action={<CircleCheck />} cls="pad">
+          <Card
+            name={move ? "01   Plans received" : "01   Brief received"}
+            action={<CircleCheck />}
+            cls="pad"
+          >
             <p>{p.goal}</p>
           </Card>
         )}
-        <Card name="02   Brand assets" cls="pad">
+        <Card
+          name={move ? "02   Move-in notes" : "02   Brand assets"}
+          cls="pad"
+        >
           <p>Demo files only · PDF, PNG, JPG or TXT · 5 MB each</p>
           {p.files.map((f) => (
             <div className="line item" key={f.id}>
@@ -1469,10 +1576,14 @@ function Portal() {
             </label>
           )}
         </Card>
-        <Card name="03   Account access" cls="pad">
+        <Card
+          name={move ? "03   Confirm arrangements" : "03   Account access"}
+          cls="pad"
+        >
           <p>
-            After granting access through each provider, mark it shared for the
-            agency to verify. Never submit passwords.
+            {move
+              ? "Confirm each item after discussing it with your agent."
+              : "After granting access through each provider, mark it shared for the agency to verify. Never submit passwords."}
           </p>
           {Object.entries(p.access).map(([key, value]) => (
             <div className="item" key={key}>
@@ -1480,10 +1591,12 @@ function Portal() {
               {value === "Requested" ? (
                 <button
                   disabled={busy}
-                  aria-label={"Mark " + key + " shared"}
+                  aria-label={
+                    move ? "Confirm " + key : "Mark " + key + " shared"
+                  }
                   onClick={() => send(path + "/access?item=" + enc(key), {})}
                 >
-                  Mark shared
+                  {move ? "Confirm" : "Mark shared"}
                 </button>
               ) : (
                 <Badge value={value} />

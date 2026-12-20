@@ -57,7 +57,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "const {event,data:d}=$input.first().json;\nconst data=(()=>{return {folders:d.folders, tasks:d.tasks,\nwelcome:'Hi '+d.contact.split(' ')[0]+',\\n\\nWelcome to '+d.agency+'! We received the brief for '+d.name+'. Your first milestone is '+d.tasks[0].title.toLowerCase()+'. Please check the access requests and files in your portal. Never send passwords.\\n\\n'+d.owner};})();\nreturn [{json:{event,data,execution:String($execution.id)}}];"
+        "jsCode": "const {event,data:d}=$input.first().json;\nconst data=(()=>{return {folders:d.folders, tasks:d.tasks,\nwelcome:d.template==='movein'?'Hi '+d.contact+',\\n\\nWe have your move-in plans. Please check your portal for lease and key collection details.\\n\\n'+d.owner:'Hi '+d.contact.split(' ')[0]+',\\n\\nWelcome to '+d.agency+'! We received the brief for '+d.name+'. Your first milestone is '+d.tasks[0].title.toLowerCase()+'. Please check the access requests and files in your portal. Never send passwords.\\n\\n'+d.owner};})();\nreturn [{json:{event,data,execution:String($execution.id)}}];"
       }
     }
   ],

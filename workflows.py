@@ -19,7 +19,7 @@ return {...d,tasks};""",
         (
             "Write welcome",
             """return {folders:d.folders, tasks:d.tasks,
-welcome:'Hi '+d.contact.split(' ')[0]+',\\n\\nWelcome to '+d.agency+'! We received the brief for '+d.name+'. Your first milestone is '+d.tasks[0].title.toLowerCase()+'. Please check the access requests and files in your portal. Never send passwords.\\n\\n'+d.owner};""",
+welcome:d.template==='movein'?'Hi '+d.contact+',\\n\\nWe have your move-in plans. Please check your portal for lease and key collection details.\\n\\n'+d.owner:'Hi '+d.contact.split(' ')[0]+',\\n\\nWelcome to '+d.agency+'! We received the brief for '+d.name+'. Your first milestone is '+d.tasks[0].title.toLowerCase()+'. Please check the access requests and files in your portal. Never send passwords.\\n\\n'+d.owner};""",
         ),
     ],
     "reminder": [
@@ -39,7 +39,7 @@ welcome:'Hi '+d.contact.split(' ')[0]+',\\n\\nWelcome to '+d.agency+'! We receiv
         ),
         (
             "Notify project team",
-            """return {body:d.name+' is ready for kickoff. '+d.owner+' completed '+d.tasks.length+' milestones. The project files and brief are in the client folder.'};""",
+            """return {body:d.name+(d.template==='movein'?' is ready for move-in. ':' is ready for kickoff. ')+d.owner+' completed '+d.tasks.length+' milestones. The project files and brief are in the client folder.'};""",
         ),
     ],
 }
