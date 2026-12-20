@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>OnboardNow · A client onboarding case study</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f6f7f1;
+        color: #123d32;
+        font:
+          16px/1.6 "Segoe UI",
+          sans-serif;
+      }
+      main {
+        max-width: 1220px;
+        padding: 0 5vw;
+        margin: auto;
+      }
+      header,
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        justify-content: space-between;
+        padding: 26px 0;
+        border-bottom: 1px solid #d3ded5;
+      }
+      a {
+        text-decoration: none;
+        border-bottom: 1px solid;
+        color: inherit;
+        font-weight: 600;
+      }
+      header b {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 21px;
+        letter-spacing: -1px;
+      }
+      header img {
+        width: 32px;
+      }
+      .hero {
+        padding: 64px 0;
+        display: grid;
+        grid-template-columns: 0.8fr 1.2fr;
+        gap: 5%;
+        align-items: center;
+      }
+      .kicker {
+        letter-spacing: 2px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #426757;
+      }
+      h1 {
+        font-size: clamp(44px, 5.4vw, 72px);
+        line-height: 1;
+        letter-spacing: -0.055em;
+        margin: 20px 0;
+      }
+      p {
+        color: #486158;
+        margin: 12px 0;
+      }
+      video {
+        border: 1px solid #d4ded5;
+        width: 100%;
+        border-radius: 16px;
+        display: block;
+        background: #f6f7f1;
+        box-shadow: 0 14px 30px #203f3312;
+      }
+      .btn {
+        display: inline-block;
+        background: #124939;
+        color: #fff;
+        padding: 12px 20px;
+        border: 0;
+        border-radius: 10px;
+        margin-top: 15px;
+      }
+      .band {
+        background: #0e4739;
+        color: white;
+        padding: 36px;
+        border-radius: 20px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 36px;
+      }
+      .band b {
+        color: #d4fa93;
+        font-size: 36px;
+        letter-spacing: -1px;
+        display: block;
+        line-height: 1.25;
+      }
+      .story {
+        max-width: 760px;
+        margin: 60px auto;
+      }
+      h2 {
+        font-size: 30px;
+        letter-spacing: -1px;
+        line-height: 1.15;
+        margin: 36px 0 12px;
+      }
+      footer {
+        font-size: 14px;
+        border-top: 1px solid #d3ded5;
+        flex-wrap: wrap;
+      }
+      footer a {
+        margin-right: 20px;
+      }
+      figcaption {
+        font-size: 14px;
+        color: #486158;
+        margin-top: 10px;
+      }
+      figure {
+        margin: 0;
+      }
+      @media (max-width: 850px) {
+        .hero {
+          display: block;
+          padding: 36px 0;
+        }
+        figure {
+          margin-top: 36px;
+        }
+        .band {
+          padding: 24px;
+          gap: 20px;
+        }
+        .band b {
+          font-size: 30px;
+        }
+        .story {
+          margin: 35px auto;
+        }
+      }
+      @media (max-width: 560px) {
+        .band {
+          grid-template-columns: 1fr;
+        }
+        .band b {
+          display: inline;
+          margin-right: 12px;
+        }
+        header {
+          font-size: 13px;
+        }
+        .kicker {
+          font-size: 10px;
+        }
+        h2 {
+          font-size: 25px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b><img src="../public/mark.svg" alt="" />OnboardNow</b
+        ><a href="https://portfolio-inky-eight-48.vercel.app/projects/onboardnow">View portfolio ↗</a>
+      </header>
+      <section class="hero">
+        <div>
+          <div class="kicker">Case study / Agency operations</div>
+          <h1>What’s left before kickoff?</h1>
+          <p>
+            I built OnboardNow to give a client and an agency one clear answer.
+            A fictional ceramics shop takes us from its first brief to a handoff
+            the team can verify.
+          </p>
+          <a class="btn" href="#decisions">Read the case study ↓</a>
+        </div>
+        <figure>
+          <video
+            controls
+            preload="metadata"
+            playsinline
+            poster="https://portfolio-inky-eight-48.vercel.app/assets/projects/onboardnow.png"
+            src="https://portfolio-inky-eight-48.vercel.app/assets/projects/onboardnow.mp4"
+            aria-label="Captioned onboarding walkthrough"
+          ></video>
+          <figcaption>
+            68 seconds · On-screen captions · Fictional client data
+          </figcaption>
+        </figure>
+      </section>
+      <div class="band">
+        <div><b>3</b>Project folders created</div>
+        <div><b>3</b>Calendar tasks synchronized</div>
+        <div><b>2</b>Missing permissions in the reminder</div>
+      </div>
+      <article id="decisions" class="story">
+        <div class="kicker">Inside the recorded run</div>
+        <h2>Start with the right checklist</h2>
+        <p>Two templates called “Store launch” could ask a client for different permissions. The demo opens with OnboardNow catching the duplicate name. Lea uses the existing plan to set up the project.</p>
+        <h2>The client had already done half the work</h2>
+        <p>
+          Kiln &amp; Pine needed a storefront for its tableware. Nina sent the
+          brief and a brand file, then reported that she had shared Shopify
+          access. A generic follow-up would have asked for those items again.
+          The agency needed to know exactly what was missing.
+        </p>
+        <h2>One brief, two responsibilities</h2>
+        <p>
+          I separated client intake from agency review. Nina can upload files
+          and report access through a project link. The agency owns permission
+          checks, can change the AI draft and approves the welcome email before
+          the worker starts setup.
+        </p>
+        <p>
+          Local Qwen drafts the summary. An n8n workflow turns a reusable
+          template into dated tasks and welcome copy. If the model is offline,
+          the operator sees the original intake with a fallback label.
+        </p>
+        <h2>Ask for the two permissions still missing</h2>
+        <p>
+          The reminder named Meta Ads and Google Analytics. Before sending, the
+          worker checked the pending items again so a late update could cancel a
+          stale message and queue a fresh draft for any items still missing. Mailpit captured the result locally. Once the agency
+          verified every permission and the three calendar updates succeeded,
+          the handoff became available.
+        </p>
+        <h2>What happens when a service fails?</h2>
+        <p>
+          In the walkthrough I simulated a calendar outage. PostgreSQL kept the
+          failed job and its history. After three attempts, the operator retried
+          just that sync. Stable task IDs kept the calendar entries in place and
+          the welcome email stayed untouched.
+        </p>
+        <h2>What I tested</h2>
+        <p>
+          The React and TypeScript interface uses FastAPI and PostgreSQL. The
+          local run used real n8n webhooks, Qwen, Radicale CalDAV and Mailpit. I
+          checked the saved brief, captured reminder and completed calendar
+          entries. Cloud adapters for Google Drive, ClickUp and Slack were
+          tested with simulated responses. This single-operator demo uses
+          fictional data and manual permission checks.
+        </p>
+      </article>
+      <footer>
+        <b>OnboardNow · Client onboarding demo</b>
+        <div>
+          <a href="https://portfolio-inky-eight-48.vercel.app/assets/projects/onboardnow.mp4">Video</a><a href="https://portfolio-inky-eight-48.vercel.app/assets/projects/onboardnow.srt">Captions</a
+          ><a href="https://github.com/ElaiElaiElai1113/onboardnow">Source files</a>
+        </div>
+      </footer>
+    </main>
+  </body>
+</html>

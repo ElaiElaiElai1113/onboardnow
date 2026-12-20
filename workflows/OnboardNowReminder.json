@@ -1,0 +1,78 @@
+{
+  "id": "OnboardNowReminder",
+  "name": "OnboardNow · Reminder",
+  "active": false,
+  "nodes": [
+    {
+      "id": "2f7458b6-789f-542e-a468-d8ed8efb4abb",
+      "name": "Receive event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "9b33fb54-513e-5dfb-b401-250cb638e952",
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "onboardnow-reminder",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "4ffa654c-ba1a-5479-a8aa-69ef0252e105",
+      "name": "Check outstanding items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        270,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const {event,data:d}=$input.first().json.body;\nconst data=(()=>{return {...d, items:d.pending.filter(Boolean)};})();\nreturn [{json:{event,data,execution:String($execution.id)}}];"
+      }
+    },
+    {
+      "id": "3eb22b79-2b18-5ffd-9f6e-f6744141826c",
+      "name": "Prepare reminder",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const {event,data:d}=$input.first().json;\nconst data=(()=>{return {send:d.items.length>0, body:'Hi '+d.contact.split(' ')[0]+',\\n\\nWe are waiting on these items for '+d.name+':\\n• '+d.items.join('\\n• ')+'\\n\\nPlease use the portal to update us. Do not share passwords.'};})();\nreturn [{json:{event,data,execution:String($execution.id)}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Receive event": {
+      "main": [
+        [
+          {
+            "node": "Check outstanding items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check outstanding items": {
+      "main": [
+        [
+          {
+            "node": "Prepare reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

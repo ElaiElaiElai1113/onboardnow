@@ -1,0 +1,102 @@
+{
+  "id": "OnboardNowPlan",
+  "name": "OnboardNow · Plan",
+  "active": false,
+  "nodes": [
+    {
+      "id": "795a20f3-c328-50ce-a6f2-9c4f56fd4587",
+      "name": "Receive event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "7b48a8bc-e4a0-517c-b716-a0dcb3c59798",
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "onboardnow-plan",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "56ba619b-758e-5a54-8cca-94bad4573abb",
+      "name": "Check intake",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        270,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const {event,data:d}=$input.first().json.body;\nconst data=(()=>{if(!d.name || !d.goal || !d.plan.tasks.length) throw Error(\"Incomplete intake\");\nreturn { ...d, folders: ['01 Brief', '02 Client files', '03 Delivery'] };})();\nreturn [{json:{event,data,execution:String($execution.id)}}];"
+      }
+    },
+    {
+      "id": "574f4124-38ce-5b45-9bb0-b4e15fa24241",
+      "name": "Set milestones",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const {event,data:d}=$input.first().json;\nconst data=(()=>{const tasks=d.plan.tasks.map((title,i)=>({title, days:1+i*2}));\nreturn {...d,tasks};})();\nreturn [{json:{event,data,execution:String($execution.id)}}];"
+      }
+    },
+    {
+      "id": "a8f7aac3-3447-5589-a202-d607548f955f",
+      "name": "Write welcome",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        810,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const {event,data:d}=$input.first().json;\nconst data=(()=>{return {folders:d.folders, tasks:d.tasks,\nwelcome:'Hi '+d.contact.split(' ')[0]+',\\n\\nWelcome to '+d.agency+'! We received the brief for '+d.name+'. Your first milestone is '+d.tasks[0].title.toLowerCase()+'. Please check the access requests and files in your portal. Never send passwords.\\n\\n'+d.owner};})();\nreturn [{json:{event,data,execution:String($execution.id)}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Receive event": {
+      "main": [
+        [
+          {
+            "node": "Check intake",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check intake": {
+      "main": [
+        [
+          {
+            "node": "Set milestones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set milestones": {
+      "main": [
+        [
+          {
+            "node": "Write welcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

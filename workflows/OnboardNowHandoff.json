@@ -1,0 +1,78 @@
+{
+  "id": "OnboardNowHandoff",
+  "name": "OnboardNow · Handoff",
+  "active": false,
+  "nodes": [
+    {
+      "id": "fe5db273-9f7e-59e9-9977-236fcfc2edb8",
+      "name": "Receive event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "73aed3f0-e79c-5ebd-9daf-fb2bef803a48",
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "onboardnow-handoff",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "165cffd3-2813-595c-afb9-d75d623491e6",
+      "name": "Check completion",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        270,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const {event,data:d}=$input.first().json.body;\nconst data=(()=>{if(d.pending.length || d.tasks.some(t=>!t.done)) throw Error(\"Onboarding incomplete\"); return d;})();\nreturn [{json:{event,data,execution:String($execution.id)}}];"
+      }
+    },
+    {
+      "id": "1008f12e-4ca7-5008-95b0-b889ae6e99e6",
+      "name": "Notify project team",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const {event,data:d}=$input.first().json;\nconst data=(()=>{return {body:d.name+' is ready for kickoff. '+d.owner+' completed '+d.tasks.length+' milestones. The project files and brief are in the client folder.'};})();\nreturn [{json:{event,data,execution:String($execution.id)}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Receive event": {
+      "main": [
+        [
+          {
+            "node": "Check completion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check completion": {
+      "main": [
+        [
+          {
+            "node": "Notify project team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

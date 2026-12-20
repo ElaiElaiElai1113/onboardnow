@@ -1,0 +1,35 @@
+name: onboardnow
+services:
+  mail:
+    image: public.ecr.aws/supabase/mailpit:v1.30.2
+    ports: ["127.0.0.1:8126:8025","127.0.0.1:1027:1025"]
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: 500
+    volumes: ["./.local/data/mail:/data"]
+  n8n:
+    image: n8nio/n8n:2.50.16@sha256:f2531b82433134a65f364167aa6b0e7999475e4b4683a54aedf665aabb75154a
+    ports: ["127.0.0.1:5691:5678"]
+    environment:
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_DISABLE_UI: "true"
+      N8N_PUBLIC_API_DISABLED: "true"
+      GENERIC_TIMEZONE: Asia/Manila
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: none
+    tmpfs: ["/home/node/.n8n:uid=1000,gid=1000,mode=0700"]
+    volumes: ["./workflows:/workflows:ro"]
+    entrypoint: ["tini", "--", "/bin/sh", "-ec"]
+    command:
+      - |
+        n8n import:workflow --separate --input=/workflows/
+        for f in /workflows/*.json; do n8n publish:workflow --id="$$(basename "$$f" .json)"; done
+        exec n8n start
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:5678/healthz/readiness').then(r=>process.exit(r.ok?0:1))"]
+      interval: 6s
+      timeout: 4s
+      start_period: 150s
+      retries: 5

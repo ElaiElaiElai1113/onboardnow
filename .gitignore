@@ -1,0 +1,12 @@
+node_modules/
+.local/
+.venv/
+.env*
+!.env.example
+dist/
+*.log
+__pycache__/
+.*cache/
+HANDOFF.md
+evidence/
+review/
