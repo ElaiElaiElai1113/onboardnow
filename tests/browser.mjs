@@ -112,7 +112,7 @@ try {
   }
   await caption(
     "From signed client to kickoff",
-    "One workspace tracks intake, approvals, missing access and delivery. All data in this demo is fictional.",
+    "One workspace tracks intake, approvals, missing access and delivery. This demo uses sample records.",
     4300,
   );
   await btn("New client").click();

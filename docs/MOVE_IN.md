@@ -8,7 +8,7 @@ Run the local OnboardNow stack with cloud adapters off, plus LeadFlow and its ow
 
 1. In [LeadFlow](http://127.0.0.1:8193/leadflow#Pipeline), choose **Won** on an assigned lead and confirm. Closed inquiries stay closed.
 2. Choose **Open OnboardNow** to see the tenant, property and original agent in the Leasing desk. The start date records when onboarding began. A link returns to the same lead.
-3. Open the invitation in [Mailpit](http://127.0.0.1:8127/) or use **Tenant portal**. Submit a sample move-in plan, upload fictional notes and confirm the lease and key arrangements.
+3. Open the invitation in [Mailpit](http://127.0.0.1:8127/) or use **Tenant portal**. Submit a sample move-in plan, upload sample notes and confirm the lease and key arrangements.
 4. The operator reviews the draft and approves setup. OnboardNow creates folders and calendar tasks. The agent verifies both arrangements and completes the walkthrough checklist. Once the calendar is current, **Complete handoff** sends a local team update. LeadFlow shows the final status.
 
 ## Reliability decisions
@@ -22,4 +22,4 @@ Run the local OnboardNow stack with cloud adapters off, plus LeadFlow and its ow
 
 Chrome exercises both local applications with PostgreSQL, n8n, a local language model, Mailpit and Radicale. The paired browser check is `tests/onboarding.mjs` in the LeadFlow repository. The API tests cover concurrent conversions, conflicting data, missing receipts and retained intake progress.
 
-This is a single-operator demonstration on a trusted machine. The local request header helps restrict browser requests. It provides no user authentication. The demo uses fictional data, performs no legal verification and does not deliver external mail. Hosted use would need identity and access controls, authenticated service requests, managed secrets and a delivery provider. No production time savings or customer outcomes were measured.
+This is a single-operator demonstration on a trusted machine. The local request header helps restrict browser requests. It provides no user authentication. The demo uses sample data, performs no legal verification and does not deliver external mail. Hosted use would need identity and access controls, authenticated service requests, managed secrets and a delivery provider. No production time savings or customer outcomes were measured.

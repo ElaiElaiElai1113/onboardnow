@@ -2,7 +2,7 @@
 
 **Client onboarding for an agency, from a signed project to a verified kickoff.**
 
-I built a local demonstration for a fictional creative agency. The client and agency use different screens, and each automation leaves a record the operator can inspect. The walkthrough uses a ceramics shop called Kiln & Pine
+I built a local demonstration for a sample creative agency. The client and agency use different screens, and each automation leaves a record the operator can inspect. The walkthrough uses a ceramics shop called Kiln & Pine
 
 ## The problem
 

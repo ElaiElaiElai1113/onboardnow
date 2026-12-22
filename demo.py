@@ -1,4 +1,4 @@
-"""Load fictional agency examples through the two real APIs."""
+"""Load sample agency records through the two real APIs."""
 
 import time
 from datetime import date, timedelta

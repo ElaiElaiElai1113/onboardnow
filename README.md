@@ -14,9 +14,9 @@ An agency client onboarding demo with a client portal, an operator approval queu
 
 ## Try the local preview
 
-Open [the agency dashboard](http://127.0.0.1:8260/). The demo contains fictional data only.
+Open [the agency dashboard](http://127.0.0.1:8260/). The demo contains sample data only.
 
-1. Choose **Field Notes** and open **Client portal**. Fill the sample, submit the brief, upload a small fictional file and mark one permission shared.
+1. Choose **Field Notes** and open **Client portal**. Fill the sample, submit the brief, upload a small sample file and mark one permission shared.
 2. Return to the dashboard. Review the generated summary and welcome email, then choose **Approve & set up**. To skip intake, start with **Orbit Coffee**.
 3. Verify the reported permission, then choose **Send reminder**. Inspect the reminder receipt under **Workflow runs** or open [Mailpit](http://127.0.0.1:8127/). No relay is configured.
 4. Report and verify the other items. Complete the checklist. After calendar sync, choose **Complete handoff**.
@@ -58,7 +58,7 @@ npm.cmd run test:ui
 node tests/inspect.mjs
 ```
 
-pytest isolates each database test in a disposable PostgreSQL schema. Cloud calls use an HTTP test transport. The audit browser check simulates slow service responses and failed optional jobs, then verifies that calendar sync still gates handoff. The Chrome journey creates a fictional client in Fieldwork and verifies the saved file, Mailpit reminder, recovery and completed CalDAV entries. Layout captures land in `evidence/`. To record an additional local walkthrough use `$env:DEMO_NAME = 'New Clay Studio'` with a unique name and `node tests/browser.mjs --record`. Recording requires Playwright's FFmpeg binary, installable with `npx.cmd playwright install ffmpeg`. Recording uses a real sample onboarding in Forma Studio. No test activates cloud provisioning.
+pytest isolates each database test in a disposable PostgreSQL schema. Cloud calls use an HTTP test transport. The audit browser check simulates slow service responses and failed optional jobs, then verifies that calendar sync still gates handoff. The Chrome journey creates a sample client in Fieldwork and verifies the saved file, Mailpit reminder, recovery and completed CalDAV entries. Layout captures land in `evidence/`. To record an additional local walkthrough use `$env:DEMO_NAME = 'New Clay Studio'` with a unique name and `node tests/browser.mjs --record`. Recording requires Playwright's FFmpeg binary, installable with `npx.cmd playwright install ffmpeg`. Recording runs the onboarding flow for a sample client in Forma Studio. No test activates cloud provisioning.
 
 ## Code map
 
