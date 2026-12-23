@@ -4,11 +4,11 @@ An agency client onboarding demo with a client portal, an operator approval queu
 
 [Read the case study](docs/CASE_STUDY.md) · [Review the service boundaries](docs/INTEGRATIONS.md)
 
-[Watch the 68-second walkthrough and read the case study](https://portfolio-inky-eight-48.vercel.app/projects/onboardnow)
+[Watch the 68-second walkthrough and read the case study](https://elijahds.vercel.app/projects/onboardnow)
 
 ## Tenant onboarding with LeadFlow
 
-[Watch the 44-second integration demo](https://portfolio-inky-eight-48.vercel.app/projects/leadflow-onboardnow) · [LeadFlow source](https://github.com/ElaiElaiElai1113/leadflow-rentalops-ai)
+[Watch the 44-second integration demo](https://elijahds.vercel.app/projects/leadflow-onboardnow) · [LeadFlow source](https://github.com/ElaiElaiElai1113/leadflow-rentalops-ai)
 
 [Follow a Won lead through move-in](docs/MOVE_IN.md). The Leasing desk receives conversions from the local LeadFlow app. The existing agency projects can still run independently.
 
